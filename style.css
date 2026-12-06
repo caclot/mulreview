@@ -127,3 +127,23 @@ header{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 14px;ali
 @media(max-width:1050px){.lecture-reader.drawer-layout .lecture-cards{display:flex;overflow-x:auto;padding-bottom:3px;scrollbar-width:thin}.lecture-reader.drawer-layout .lecture-card{flex:0 0 132px}.lecture-reader.drawer-layout .lecture-right{padding-left:14px}}
 @media(max-width:800px){.lecture-reader.drawer-layout .lecture-drawer-tab{top:auto;bottom:28px;width:43px;padding:11px 6px}.lecture-reader.drawer-layout .lecture-right{padding-left:0}.lecture-reader.drawer-layout .lecture-tools{position:static}.lecture-reader.drawer-layout .lecture-course-strip{padding:10px}.course-strip-heading{align-items:flex-start;flex-wrap:wrap}.course-strip-current{font-size:12px}.lecture-reader.drawer-layout .lecture-main .full-lecture-heading{padding:17px}.lecture-reader.drawer-layout .lecture-card{min-height:57px}}
 @media(prefers-reduced-motion:reduce){.lecture-reader.drawer-layout .lecture-drawer{transition:none}}
+
+/* Small non-modal table-of-contents popover, with continuous Part reading. */
+.lecture-reader.drawer-layout .lecture-drawer{inset:clamp(88px,22vh,220px) auto auto 53px;width:min(340px,calc(100vw - 70px));height:auto;max-height:min(620px,72vh);max-height:min(620px,72dvh);border:1px solid #bfcedd;border-radius:13px;box-shadow:0 10px 36px #17375432;transform:translate(-9px,0);opacity:0;visibility:hidden;transition:opacity .16s,transform .16s,visibility .16s}
+.lecture-reader.drawer-layout .lecture-drawer.open{transform:translate(0,0);opacity:1;visibility:visible}
+.lecture-reader .drawer-title{padding:12px 15px 9px}.lecture-reader .drawer-title h2{font-size:19px}
+.lecture-reader .drawer-title .lecture-kicker{font-size:11px}.lecture-reader .drawer-title button{font-size:22px;padding:3px 9px}
+.lecture-reader .lecture-drawer .lecture-side-top{padding:10px 15px 4px}.lecture-reader .lecture-drawer .outline-head b{font-size:17px}.lecture-reader .lecture-drawer .outline-lecture-title{margin:4px 0 7px}.lecture-reader .lecture-drawer .outline-scroll{padding:6px 10px 12px;flex:1;min-height:0;overflow:auto}
+.lecture-reader .outline-part{padding-bottom:4px}.lecture-reader .outline-part-button{display:block;width:100%;text-align:left;padding:9px 7px!important;background:#edf3fa;line-height:1.45;color:#304e6d;border:1px solid #d7e4f1;border-radius:6px;font-size:13px!important;margin:4px 0}
+.lecture-reader .outline-part-button.active{background:#d9e8f9;color:#163e6b;border-color:#a8c8e9}.lecture-reader .outline-part .outline-link{padding:6px 8px 6px 14px;font-size:13px}.lecture-reader .outline-part .outline-link small{font-size:10px}
+.lecture-reader .lecture-part-heading{padding:25px 35px 15px;background:#f8fbff;border-bottom:1px solid #dce6ee;border-radius:12px 12px 0 0}.lecture-reader .lecture-part-heading h2{font-size:clamp(24px,3vw,32px);margin:7px 0 4px;line-height:1.35;color:#133550}.lecture-reader .lecture-part-heading p{font-size:13px;margin:0}
+.lecture-reader .lecture-part+.lecture-part{border-top:5px solid #dae3ef;margin-top:20px}
+.lecture-reader .lecture-part .lecture-section{padding-top:0;padding-bottom:13px;scroll-margin-top:155px}
+.lecture-reader .lecture-part .lecture-section+.lecture-section{border-top:1px solid #cddde8;padding-top:8px;margin:6px 0 0}
+.lecture-reader .lecture-part .sub-section-head{padding:20px 0 11px;margin-bottom:14px;border-bottom:0}
+.lecture-reader .lecture-part .sub-section-head h3{font-size:clamp(21px,2.5vw,26px);margin:8px 0 3px;line-height:1.4;color:#164d76}
+.lecture-reader .lecture-part .sub-section-head .lecture-en-title{font-size:14px}
+.lecture-part-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 35px;border-top:1px solid #d6e2ec}.lecture-part-footer small{font-size:12px}.lecture-reader .part-next{padding:0 35px 25px;margin-top:4px}
+@media(max-width:800px){.lecture-reader.drawer-layout .lecture-drawer{inset:auto auto 30px 49px;width:min(330px,calc(100vw - 62px));max-height:72dvh}.lecture-reader .lecture-part-heading{padding:22px 17px 13px}.lecture-reader .lecture-part-footer{padding:12px 17px;align-items:flex-start;flex-direction:column}.lecture-reader .part-next{padding:0 17px 20px}.lecture-reader .lecture-part .lecture-section{scroll-margin-top:18px}}
+.lecture-reader .lecture-part{scroll-margin-top:155px}
+@media(max-width:800px){.lecture-reader .lecture-part{scroll-margin-top:18px}}
