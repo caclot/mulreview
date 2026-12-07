@@ -180,3 +180,14 @@ header{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 14px;ali
 
 /* Precise source locator for audited past-paper answers. */
 .coverage-card{border:1px solid #9caabd;border-left:4px solid #17644b;border-radius:8px;background:#fff;padding:12px 14px;margin:12px 0;color:#14253c;text-align:left}.coverage-card.coverage-method{border-left-color:#235f9d}.coverage-card.coverage-partial{border-left-color:#a22b24}.coverage-card header{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 12px;margin-bottom:8px;font-size:14px}.coverage-card header strong{font-weight:800}.coverage-card header small{font-size:12px;color:#34495e}.coverage-row{display:grid;grid-template-columns:100px minmax(0,1fr);gap:9px;padding:5px 0;border-top:1px solid #dbe2e9;font-size:13px;line-height:1.55;overflow-wrap:anywhere}.coverage-row b{color:#1d3856}.coverage-partial header strong{color:#9d2424}@media(max-width:600px){.coverage-row{grid-template-columns:1fr;gap:2px}}
+
+/* Two parallel study-sheet reading modes; annotations never enter the print source. */
+.sheet-variant-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px;max-width:680px}
+.sheet-variant-switch button{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 15px;border:1px solid #bdc9d6;border-radius:9px;background:#fff;color:#213a53;line-height:1.4}
+.sheet-variant-switch button.active{background:#153650;border-color:#153650;color:#fff;box-shadow:0 2px 6px #15365022}
+.sheet-variant-switch b{font-size:16px;font-weight:800}
+.sheet-variant-switch small{font-size:12px;color:inherit;opacity:.85}
+.sheet-markdown .sheet-gloss{font-size:.90em;color:#175b91;font-weight:500;line-height:1.6;overflow-wrap:normal}
+.sheet-markdown.sheet-annotated{line-height:1.8}
+.sheet-markdown.sheet-annotated p,.sheet-markdown.sheet-annotated blockquote{line-height:1.8}
+@media(max-width:500px){.sheet-variant-switch{gap:6px}.sheet-variant-switch button{padding:9px 8px}.sheet-variant-switch small{font-size:11px}}
