@@ -175,3 +175,5 @@ header{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 14px;ali
 .sheet-markdown strong.sheet-locator{color:#9b1d2a;font-weight:850}
 .sheet-markdown p:has(>.sheet-locator){padding:10px 0;border-bottom:1px solid #e0e6ed;margin:0}
 .sheet-markdown p:has(>.sheet-locator):last-child{border-bottom:0}
+.content .loc{color:#9b1d2a;font-weight:850}.content .table-label{color:#9b1d2a;font-weight:850;margin-bottom:6px}.content p:has(>.loc){padding:10px 0;border-bottom:1px solid #dde6ee;margin:0}.content .f{margin:12px 0}.ppt-linked-topics{background:#f1f6fc;border:1px solid #c8d9e9;border-radius:9px;padding:12px;margin:12px 0 20px;display:flex;flex-wrap:wrap;gap:7px}.ppt-linked-topics h3{width:100%;margin:0 0 3px;color:#164d97}.ppt-linked-topics button{font-size:13px;padding:6px 9px;border:1px solid #c4d6e8;background:#fff;color:#143e70}.ppt-linked-topics button span{font-weight:850;color:#126753;margin-left:4px}
+#bankGroups .bank-group-name{font-size:14px;line-height:1.35}#bankGroups .bank-group-name small{font-size:12px}#bankGroups .bank-topic small{max-width:240px;overflow-wrap:anywhere;line-height:1.5}
