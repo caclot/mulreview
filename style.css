@@ -172,3 +172,6 @@ header{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 14px;ali
 .answer-merge{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin:9px 0 0;padding:0;list-style:none;counter-reset:merge}.answer-merge li{counter-increment:merge;display:flex;align-items:center;gap:5px;padding:7px;background:#f0f5f8;border-radius:6px}.answer-merge li::before{content:counter(merge);font-size:11px;color:#53677c}
 @media(max-width:600px){.answer-steps{font-size:15px;padding:9px}.answer-steps>li{grid-template-columns:23px minmax(0,1fr);gap:6px}.answer-structured{gap:13px}.paper-answer-body,.bank-answer .solution{padding:9px}}
 .lecture-loading{max-width:700px;margin:70px auto;text-align:center;padding:36px}.loading-indicator{height:6px;max-width:180px;margin:20px auto;background:#d8e5f3;border-radius:8px;position:relative;overflow:hidden}.loading-indicator:after{content:"";position:absolute;background:#164d97;width:45%;height:100%;border-radius:8px;animation:lecture-load 1.2s ease-in-out infinite}@keyframes lecture-load{from{left:-45%}to{left:100%}}
+.sheet-markdown strong.sheet-locator{color:#9b1d2a;font-weight:850}
+.sheet-markdown p:has(>.sheet-locator){padding:10px 0;border-bottom:1px solid #e0e6ed;margin:0}
+.sheet-markdown p:has(>.sheet-locator):last-child{border-bottom:0}
