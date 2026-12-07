@@ -39,4 +39,10 @@ function zhAnswer(q){
  for(let v of splitAnswerText(text,'zh'))blocks.push(answerLine(v));
  return '<ol class="answer-steps answer-cn-steps">'+blocks.map(v=>'<li>'+v+'</li>').join('')+'</ol>'
 }
-function structuredAnswer(q){return '<div class="answer-structured"><div class="answer-column question-en"><div class="answer-heading"><span class="answer-heading-icon">EN</span><div><h4>英文参考答案</h4><small>MODEL ANSWER · 考场可用表达</small></div></div>'+enAnswer(q)+'</div><div class="answer-column question-zh"><div class="answer-heading"><span class="answer-heading-icon zh-icon">中</span><div><h4>解题思路与解析</h4><small>EXPLANATION · 理解过程与易错点</small></div></div>'+zhAnswer(q)+'</div></div>'}
+function sourceCoverage(q){
+ const r=q.coverage;if(!r)return '';
+ const kinds={'直接':['直接覆盖','PPT 与速查表包含主要作答知识点。'],'解释':['原理与例子','可用速查表框架作答；需按题意组织实例／图示。'],'方法':['计算／编码方法','速查表给公式或算法；原题数值/码字须现场计算。'],'相关':['PPT 仅相关','PPT 没有完整答案；速查表含已整理的补充内容。']};
+ const a=kinds[r.kind]||[r.kind,''];
+ return '<section class="coverage-card coverage-'+(r.kind==='相关'?'partial':r.kind==='方法'?'method':'direct')+'"><header><strong>逐题核对 · '+esc(a[0])+'</strong><small>'+esc(a[1])+'</small></header><div class="coverage-row"><b>PPT 位置</b><span>'+esc(r.ppt)+'</span></div><div class="coverage-row"><b>Cheatsheet</b><span>'+esc(r.sheet)+'</span></div><div class="coverage-row"><b>如何使用</b><span>'+esc(r.note)+'</span></div></section>';
+}
+function structuredAnswer(q){return sourceCoverage(q)+'<div class="answer-structured"><div class="answer-column question-en"><div class="answer-heading"><span class="answer-heading-icon">EN</span><div><h4>英文参考答案</h4><small>MODEL ANSWER · 考场可用表达</small></div></div>'+enAnswer(q)+'</div><div class="answer-column question-zh"><div class="answer-heading"><span class="answer-heading-icon zh-icon">中</span><div><h4>解题思路与解析</h4><small>EXPLANATION · 理解过程与易错点</small></div></div>'+zhAnswer(q)+'</div></div>'}
