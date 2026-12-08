@@ -1,15 +1,37 @@
 const calculationChapter = [
   '计算题专练',
-  '2023.12–2025.12 · 14 道计算或编码构造题 + 1 道差分举例题',
+  '14 道期末计算或编码构造题 · 2 道期末应用题 · 3 道课堂测验题',
   [
     ['calc-entropy', '信息量、熵与理论位数', '07 pp.5–9', '先区分题目求每个符号的平均熵、整段的理论平均位数，还是指定序列的信息量。', ['23sem1-3a', '23sem2-3b', '24sem1-3b', '24sem2-3b', '25sem1-3a']],
     ['calc-huffman', 'Huffman、固定长度码与平均码长', '07 pp.11–17', '每次合并当前最小的两项，再从根到叶读码。平均码长按出现次数加权。', ['23sem1-3b', '23sem1-3c', '24sem1-3c', '24sem2-3c', '25sem1-3b']],
     ['calc-alternative', '其他熵编码 · Shannon–Fano', '07 pp.18–21、35–39（其他熵编码）', '把符号按概率排序，自顶向下分组，再算平均码长并与 Huffman 比较。', ['25sem1-3c']],
     ['calc-rle', 'RLE 游程编码', '07 pp.3–4', '按原顺序数连续相同字符，写清每一组的符号与次数。', ['24sem2-3a']],
     ['calc-pcm', 'PCM 码率、文件大小与 A-law 压缩比', '04 pp.31–33；08 pp.17–19', '先算每秒比特，再乘时长求总数据量。同一单位下用原始大小除以压缩后大小。', ['23sem1-4a', '23sem1-4b']],
+    ['calc-sampling', '采样率、奈奎斯特与混叠', '04 pp.31–34、49；05 p.14', '给采样率就除以 2 求频率上限；给信号最高频率就乘以 2 找采样率的理论边界。', ['quiz26-2a', 'quiz26-2b', 'quiz26-2c', '24sem1-2b']],
     ['calc-difference', '差分编码 · 数值举例题', '08 pp.21–23；10 p.47', '这道真题要求自选数据举例。写出第一个样本、后续差值和解码过程，再解释压缩来自哪里。', ['24sem1-4a']]
   ],
   13
+];
+
+const calculationQuiz = [
+  {
+    id: 'quiz26-2a', year: 'quiz26', num: '2a',
+    en: 'A traditional telephone samples speech at 8 kHz. Explain why sounds such as /s/ and /f/ can be difficult to transmit clearly.',
+    zh: '传统电话以 8 kHz 采样。为什么 /s/ 和 /f/ 等辅音可能传不清？',
+    answer: 'The Nyquist frequency is 8/2 = 4 kHz. High-frequency cues above the usable speech bandwidth are removed by the anti-aliasing filter. Losing these cues can make fricatives harder to distinguish.'
+  },
+  {
+    id: 'quiz26-2b', year: 'quiz26', num: '2b',
+    en: 'What sampling frequency is needed to capture a signal containing frequencies up to 20 kHz?',
+    zh: '信号的最高频率为 20 kHz。需要多高的采样率？',
+    answer: 'The theoretical boundary is twice the highest frequency: 2 × 20 kHz = 40 kHz. The course condition is fₛ > 40 kHz. A rate such as 44.1 or 48 kHz leaves a transition band for practical filtering.'
+  },
+  {
+    id: 'quiz26-2c', year: 'quiz26', num: '2c',
+    en: 'Explain how to choose a sampling rate for audio digitization, considering accuracy, storage, and bandwidth.',
+    zh: '数字化音频时，怎样在还原精度、存储容量和传输带宽之间选择采样率？',
+    answer: 'Choose the target audio bandwidth first. Sample sufficiently fast to meet the Nyquist criterion and leave room for filtering. With bit depth and channel count fixed, bit rate grows in direct proportion to the sampling rate.'
+  }
 ];
 
 const calculationNotes = {
@@ -141,6 +163,43 @@ const calculationNotes = {
       '8 bit = 1 byte。原始大小为 52,920,000 byte = 52.92 MB（1 MB = 10⁶ byte）。',
       '压缩比 = 原始大小 ÷ 压缩后大小 = 52.92/2.4 = 22.05:1。',
       'A-law 用非均匀量化，小幅度分得较细，大幅度分得较粗。题给 22.05:1 是整体大小比，还可能受到采样率、声道数等参数影响。'
+    ]
+  },
+  'quiz26-2a': {
+    source: '2026 课堂测验 Q2(a) · 10 月 29 日 Lecture 06 讲评 00:04:03–00:05:59（据字幕转述）',
+    ppt: '04 pp.33–34；05 p.14', sheet: '正面 04「采样与音频计算」· Nyquist frequency / Aliasing',
+    terms: 'sample rate 采样率 · fricative 摩擦音 · aliasing 混叠',
+    steps: [
+      '题给每秒采样 8,000 次。奈奎斯特频率 fₙ = fₛ/2 = 8/2 = 4 kHz。这是理论边界，实际保留频带通常还要留滤波余量。',
+      '抗混叠低通滤波会在采样前滤掉过高的频率。/s/、/f/ 的辨音线索有一部分在较高频段，丢掉这些线索后更难区分。'
+    ]
+  },
+  'quiz26-2b': {
+    source: '2026 课堂测验 Q2(b) · 10 月 29 日 Lecture 06 讲评 00:06:11–00:06:49（据字幕转述）',
+    ppt: '04 pp.33–34', sheet: '正面 04「采样与音频计算」· fₛ > 2B',
+    terms: 'highest frequency 最高频率 · sampling frequency 采样率 · transition band 滤波过渡带',
+    steps: [
+      'B = 20 kHz，按课件关系 fₛ > 2B。代入 2 × 20 kHz = 40 kHz。',
+      '40 kHz 是理论边界，按课件的严格条件写 fₛ > 40 kHz。实际可选 44.1 kHz 或 48 kHz，在目标频带上方留出滤波余量。'
+    ]
+  },
+  'quiz26-2c': {
+    source: '2026 课堂测验 Q2(c) · 10 月 29 日 Lecture 06 讲评 00:06:49–00:10:37（据字幕转述）',
+    ppt: '04 pp.31–34、49', sheet: '正面 04「采样与音频计算」· Nyquist frequency / PCM bit rate',
+    terms: 'digitization 数字化 · accuracy 精度 · trade-off 取舍 · storage 存储 · bandwidth 带宽',
+    steps: [
+      '先确定要保留的最高频率 B，再选择满足 fₛ > 2B 且给抗混叠滤波留有余量的采样率。',
+      '固定声道数 C 和位深 n 时，未压缩 PCM 码率 R = fₛ × n × C，时长 t 的数据量为 R × t / 8 字节。如果采样率从 48 kHz 提高到 96 kHz，其他条件相同，原始数据量和码率都翻倍。',
+      '先保证目标频带的还原质量，再在存储和传输预算内选采样率。位深决定幅值刻度，采样率决定时间轴上的取样密度。'
+    ]
+  },
+  '24sem1-2b': {
+    page: 4, ppt: '04 pp.31–34、49', sheet: '正面 04「采样与音频计算」· fₛ > 2B / ADC chain；05b「听觉与再现」· Hearing',
+    terms: 'auditory perceptual limitation 听觉感知局限 · bit depth 位深 · dynamic range 动态范围 · anti-aliasing 抗混叠',
+    steps: [
+      '这道期末应用题问人耳限制怎样影响数字化。采样率这部分可以用数值说明：若目标频带上限 B = 20 kHz，则 fₛ > 40 kHz。按 PPT 第 49 页采用 22 kHz 上限，则 fₛ > 44 kHz。',
+      '实际需要在采样前用抗混叠低通滤波限制输入频带。44.1 kHz 的奈奎斯特频率为 22.05 kHz，48 kHz 则为 24 kHz。',
+      '完整答题时再补振幅这一条：按有用动态范围选合适的录音增益，避免削波，并使用足够位深，让量化误差保持在可接受水平。'
     ]
   },
   '24sem1-4a': {
