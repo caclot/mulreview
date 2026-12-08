@@ -1,6 +1,6 @@
 /* Revision workspace for an evolving, two-sided A4 reference sheet. */
 const publishedSheetVersion='Arial 4.5 pt · A4 三栏双面彩印版';
-const prepDefault={md:defaultSheetMarkdown,version:publishedSheetVersion,revision:6,mapping:{},notes:{},history:[],records:[],target:30,minutes:120,planOrder:[],drafts:{}};
+const prepDefault={md:defaultSheetMarkdown,version:publishedSheetVersion,revision:7,mapping:{},notes:{},history:[],records:[],target:30,minutes:120,planOrder:[],drafts:{}};
 let prepState;
 try{prepState={...prepDefault,...JSON.parse(localStorage.getItem('mediaLabPrepV1')||'{}')}}catch(e){prepState=structuredClone(prepDefault)}
 let sheetVariant='plain',customAnnotated='';
@@ -10,13 +10,15 @@ let prepView='plan',sheetSearch='',sheetSelected='',sheetEdit=false,prepSession=
 const savePrep=()=>{try{localStorage.setItem('mediaLabPrepV1',JSON.stringify(prepState));return true}catch(e){alert('浏览器存储空间不足，请先下载备份。');return false}};
 
 function isPreviousPublishedSheet(md){
- if(typeof md!=='string'||md.length!==44367)return false;
+ const previousFingerprints={44367:0x79840a60,83489:0x363695};
+ const expected=previousFingerprints[md?.length];
+ if(typeof md!=='string'||expected===undefined)return false;
  let hash=2166136261;
  for(let i=0;i<md.length;i++)hash=Math.imul(hash^md.charCodeAt(i),16777619);
- return (hash>>>0)===0x79840a60;
+ return (hash>>>0)===expected;
 }
 
-if(prepState.version==='期末 PPT 01–10 · 紧凑复习版'&&isPreviousPublishedSheet(prepState.md)){
+if(isPreviousPublishedSheet(prepState.md)){
  archiveSheet(prepState.md,prepState.version);
  prepState.md=defaultSheetMarkdown;
  prepState.version=publishedSheetVersion;
