@@ -1,6 +1,6 @@
 /* Revision workspace for an evolving, two-sided A4 reference sheet. */
 const publishedSheetVersion='Arial 4.5 pt · A4 三栏双面彩印版';
-const prepDefault={md:defaultSheetMarkdown,version:publishedSheetVersion,revision:9,mapping:{},notes:{},history:[],records:[],target:30,minutes:120,planOrder:[],drafts:{}};
+const prepDefault={md:defaultSheetMarkdown,version:publishedSheetVersion,revision:10,mapping:{},notes:{},history:[],records:[],target:30,minutes:120,planOrder:[],drafts:{}};
 let prepState;
 try{prepState={...prepDefault,...JSON.parse(localStorage.getItem('mediaLabPrepV1')||'{}')}}catch(e){prepState=structuredClone(prepDefault)}
 let sheetVariant='plain',customAnnotated='';
@@ -10,7 +10,7 @@ let prepView='plan',sheetSearch='',sheetSelected='',sheetEdit=false,prepSession=
 const savePrep=()=>{try{localStorage.setItem('mediaLabPrepV1',JSON.stringify(prepState));return true}catch(e){alert('浏览器存储空间不足，请先下载备份。');return false}};
 
 function isPreviousPublishedSheet(md){
- const previousFingerprints={44367:0x79840a60,83489:0x363695,84256:0xc30b2457,82592:0xa18d2c5d};
+ const previousFingerprints={44367:0x79840a60,83489:0x363695,84256:0xc30b2457,82592:0xa18d2c5d,82671:0xff20d130};
  const expected=previousFingerprints[md?.length];
  if(typeof md!=='string'||expected===undefined)return false;
  let hash=2166136261;
