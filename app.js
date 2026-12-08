@@ -1,45 +1,43 @@
-const $=s=>document.querySelector(s), app=$('#app'), C=course.chapters, S=JSON.parse(localStorage.getItem('mediaLab')||'{"done":[],"answers":{}}');let chapter=0,page='home',qidx=0,lab='采样与混叠',exam=course.exams.length-1;
-if(S.chapterSchema!=='ppt-01-10'){const old=Array.isArray(S.done)?S.done:[];S.legacyDone=old;S.done=[[0],[0,1],[0,6],[2,3,5],[4,5],[7],[8,9],[9,10,11],[11,12],[1,8]].map((r,i)=>r.every(x=>old.includes(x))?i:-1).filter(i=>i>=0);S.chapterSchema='ppt-01-10';localStorage.setItem('mediaLab',JSON.stringify(S))}
-const save=()=>localStorage.setItem('mediaLab',JSON.stringify(S)),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const Q=[
-[0,'Which statement distinguishes multimedia computing from monomedia?','多媒体计算与单媒体处理的核心区别？',['More screens','Correlating partial information from multiple media sources','Higher frame rate'],'1','关联多源信息形成完整认知，而非单纯增加显示或采样。'],
-[0,'What does the semantic gap describe?','语义鸿沟指什么？',['Machine-extracted data vs human interpretation','Difference between two microphones','Difference in sampling rates'],'0','机器提取的信息与用户在上下文中的解释之间存在差异。'],
-[1,'Ten cameras and one microphone: n and K?','数据流数 n 和媒体类型 K？',['n=2,K=11','n=11,K=2','n=11,K=11'],'1','11 streams, 2 data types.'],
-[2,'A sensor output depends on its input history. Which limitation?','输入历史影响当前输出是什么限制？',['Offset','Hysteresis','Aliasing'],'1','Hysteresis 迟滞。'],
-[3,'48 kHz, 16-bit stereo PCM: bit rate?','PCM 比特率？',['768 kb/s','1.536 Mb/s','3.072 Mb/s'],'1','48000×16×2=1,536,000 bit/s。'],
-[3,'5 kHz tone sampled at 8 kHz aliases to?','混叠频率？',['3 kHz','4 kHz','5 kHz'],'0','|8−5|=3 kHz，采样前低通滤波。'],
-[4,'Which unit measures illuminance?','照度单位？',['Candela','Lumen','Lux'],'2','Lux = lumen/m².'],
-[4,'When light refracts, what stays constant?','光折射时什么保持不变？',['Speed','Wavelength','Frequency'],'2','Frequency remains unchanged.'],
-[5,'Which describes timbre?','音色由什么决定？',['Only fundamental frequency','Harmonic spectrum and temporal envelope','Only loudness'],'1','频谱与时间包络共同影响音色。'],
-[6,'How does ANC reduce noise?','主动降噪原理？',['Opposite-phase anti-noise','Increasing all frequencies','Removing all high frequencies'],'0','Estimate noise and generate antiphase signal.'],
-[7,'A/V each play smoothly but lips are out of sync. Which level fails?','音画不同步属于哪层？',['Individual stream smoothness','Bound intermedia synchronisation','Static layout'],'1','第二层同步：限制多个时变流之间的偏差。'],
-[8,'For probabilities 1/2, 1/4, 1/8, 1/8, entropy?','熵是多少？',['2 bits','1.75 bits','1.5 bits'],'1','H=0.5×1+0.25×2+0.125×3+0.125×3=1.75。'],
-[8,'Huffman repeatedly merges which nodes?','Huffman每次合并？',['Two largest','Two smallest','Any two'],'1','每次合并当前最小的两个权重。'],
-[9,'LZ77 exploits which property?','LZ77 利用什么冗余？',['Repeated substrings','Only colour sensitivity','Only symbol probabilities'],'0','滑动窗口中的重复子串。'],
-[9,'Is quantised differential coding always lossless?','量化后的差分必然无损吗？',['Yes','No'],'1','量化残差可能无法精确重建；精确差值则可以无损。'],
-[10,'A 2×2 block of 8-bit pixels uses a 256-entry VQ codebook. Ratio excluding codebook?','矢量量化压缩比？',['2:1','4:1','8:1'],'1','原始32 bit，索引8 bit，4:1。'],
-[10,'Perceptual quantisation aims to optimise what?','感知量化优化什么？',['Subjective quality at given rate','Always minimum MSE','Always exact reconstruction'],'0','把精度分配给可感知的重要信息。'],
-[11,'Main lossy step in baseline JPEG?','JPEG 主要有损步骤？',['Entropy coding','Quantisation','Zig-zag ordering'],'1','量化丢失系数精度；色度子采样也可能有损。'],
-[11,'4:2:0, 8-bit, average bits/pixel?','4:2:0 平均位数？',['12','16','24'],'0','2×2 block: 4Y+1Cb+1Cr=6 samples×8/4=12 bpp。'],
-[12,'What is a motion-compensated residual?','运动补偿残差是什么？',['Current − prediction','Motion vector only','Previous frame'],'0','接收端将预测和解码残差相加重建。'],
-[12,'When CBR buffer fills up, what should encoder generally do?','CBR 缓冲区趋满怎么办？',['Decrease Q step','Increase Q step','Send more bits'],'1','增大量化步长，减少编码位率。']
-];
-const quizPpt=[0,1,0,3,3,3,4,4,4,2,5,6,6,6,7,7,7,8,8,8,8];Q.forEach((q,i)=>{q[0]=quizPpt[i]});
-function shell(s){app.innerHTML='<main>'+s+'<footer>MEDIA LAB · COMP7503 | 课程资料与'+course.exams.length+' 份历年试卷整理；测验及实验为复习练习。</footer></main>'}
+const $=selector=>document.querySelector(selector),app=$('#app');
+const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+let page='home',lab='huffman',exam=course.exams.length-1,bankChapter=null;
+function shell(s){app.innerHTML='<main>'+s+'<footer>MEDIA LAB · COMP7503 | 课程资料与'+course.exams.length+' 份历年试卷整理；互动实验供复习练习。</footer></main>'}
 const siteScriptLoads=new Map();
 function loadSiteScript(src){if(siteScriptLoads.has(src))return siteScriptLoads.get(src);const promise=new Promise((resolve,reject)=>{let el=document.createElement('script'),timer=setTimeout(()=>{el.remove();reject(Error('加载超时'))},18000);el.src=src;el.onload=()=>{clearTimeout(timer);resolve()};el.onerror=()=>{clearTimeout(timer);el.remove();reject(Error('无法加载 '+src))};document.head.appendChild(el)});siteScriptLoads.set(src,promise);promise.catch(()=>siteScriptLoads.delete(src));return promise}
-function lazyNotes(){return course.notes.map((n,i)=>'<details ontoggle="if(this.open)loadNote(this,'+i+')"><summary>'+esc(n.title)+'</summary><div class="lazy-note-body muted">正在加载…</div></details>').join('')}
-async function loadNote(el,i){let box=el.querySelector('.lazy-note-body');if(box.dataset.loaded)return;try{if(!window.courseNotes)await loadSiteScript('note-data.js');box.innerHTML=mdView(window.courseNotes[i]?.text||'');box.classList.remove('muted');box.classList.add('sheet-markdown');box.dataset.loaded='true'}catch(e){box.textContent='加载失败，请再次展开重试。'}}
-function go(p){page=p;location.hash=p;render();scrollTo(0,0)}
-function render(){if(typeof prepTimer!=='undefined')clearInterval(prepTimer);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));({home,learn,lecture:lecturePage,lab:labs,quiz,exam:exams,papers:originalExams,sheet:standaloneSheet})[page]()}
-function home(){let n=S.done.length, a=Object.values(S.answers);shell('<section class="hero"><div><div class="eyebrow">MULTIMEDIA TECHNOLOGIES · FINAL EXAM</div><h1>把多媒体，<br>学成看得见的知识。</h1><p>从感知与传感器，到音频、图像和视频压缩。用实验理解原理，用英文题目训练考试表达。</p><button onclick="go(\'learn\')">开始学习</button></div><canvas id="heroWave" class="wave"></canvas></section><div class="statgrid"><div class="card"><div class="number">'+n+'/'+C.length+'</div>已掌握 PPT 章节<div class="progress"><span style="width:'+n/C.length*100+'%"></span></div></div><div class="card"><div class="number">'+a.length+'/'+Q.length+'</div>已练习测验</div><div class="card"><div class="number">'+(a.length?Math.round(a.filter(Boolean).length/a.length*100):0)+'%</div>最近答题正确率</div><div class="card"><div class="number">'+course.exams.length+'</div>历年试卷 · '+course.exams[0].date.slice(0,4)+'–'+course.exams.at(-1).date.slice(0,4)+'</div></div><h2>按 PPT 章节复习</h2><div class="cards">'+C.map((c,i)=>'<article class="card"><span class="pill">'+(S.done.includes(i)?'已掌握':'PPT '+String(i+1).padStart(2,'0'))+'</span><h3>'+c.title+'</h3><button onclick="chapter='+i+';go(\'learn\')">复习知识</button></article>').join('')+'</div>');drawWave($('#heroWave'),7,18,false)}
-function learn(){shell('<div class="split"><aside class="side"><input class="search" placeholder="搜索知识点 / keyword" oninput="searchTopics(this.value)">'+C.map((c,i)=>'<button class="'+(chapter===i?'active':'')+'" onclick="chapter='+i+';learn()">'+(S.done.includes(i)?'✓ ':'')+c.title+'</button>').join('')+'</aside><article class="panel content"><div class="eyebrow">PPT CHAPTER '+String(chapter+1).padStart(2,'0')+'</div><h1>'+C[chapter].title+'</h1><p class="muted">以原始 PPT 章节为目录 · 中文定位词 · 英文知识与计算</p>'+pptTopicLinks(chapter)+C[chapter].body+'<div class="toolbar"><button class="primary" onclick="markDone()">'+(S.done.includes(chapter)?'已掌握 ✓':'标记已掌握')+'</button><button onclick="startPptQuiz()">本章测验</button><button onclick="chapter=(chapter+1)%C.length;learn();scrollTo(0,0)">下一章 PPT</button></div><h2>拓展原始复习笔记</h2>'+lazyNotes()+'</article></div>')}
-function pptTopicLinks(i){const g=questionBank.groups[i];if(!g)return '';return '<div class="ppt-linked-topics"><h3>本章知识点题库</h3>'+g[2].map(t=>{let n=questionBank.questions.filter(q=>q.topic===t[0]).length;return '<button onclick="openPaperTopic(\''+t[0]+'\')">'+esc(t[1])+' <span>'+n+' 题</span></button>'}).join('')+'</div>'}
-function searchTopics(v){let q=v.toLowerCase();document.querySelectorAll('.side button').forEach((b,i)=>b.hidden=!(C[i].title+' '+C[i].body).toLowerCase().includes(q))}
-function startPptQuiz(){const i=Q.findIndex(q=>q[0]===chapter);if(i>=0){qidx=i;go('quiz')}else{alert('本章暂无现成选择题，请查看知识点题库。')}}
-function markDone(){if(!S.done.includes(chapter))S.done.push(chapter);else S.done=S.done.filter(x=>x!==chapter);save();learn()}
-function quiz(){const q=Q[qidx];shell('<div class="toolbar"><button onclick="qidx=(qidx+Q.length-1)%Q.length;quiz()">上一题</button><span class="pill">QUESTION '+(qidx+1)+' / '+Q.length+'</span><button onclick="qidx=(qidx+1)%Q.length;quiz()">下一题</button><button onclick="let w=Q.map((_,i)=>i).filter(i=>S.answers[i]===false); qidx=w.length?w[0]:0;quiz()">错题复习</button></div><div class="panel"><span class="eyebrow">'+C[q[0]].title+'</span><h1>'+q[1]+'</h1><p>'+q[2]+'</p>'+q[3].map((s,i)=>'<button class="choice" onclick="answer('+i+')">'+String.fromCharCode(65+i)+'. '+s+'</button>').join('')+'<div id="feedback"></div><button onclick="chapter='+q[0]+';go(\'learn\')">查看对应知识点</button></div>')}
-function answer(i){let q=Q[qidx],ok=i===+q[4];S.answers[qidx]=ok;save();document.querySelectorAll('.choice').forEach((b,j)=>{b.disabled=true;b.classList.toggle('correct',j===+q[4]);b.classList.toggle('incorrect',j===i&&!ok)});$('#feedback').innerHTML='<div class="feedback '+(ok?'':'wrong')+'"><strong>'+(ok?'回答正确！':'再想一想')+'</strong> '+q[5]+'</div>'}
+const chapterRoutes = [
+ ['多媒体与单媒体、体验式环境，以及多源数据怎样形成洞察。','9/2'],
+ ['感知循环、语义鸿沟、对象与事件，以及多媒体系统的五个组件。','2/8'],
+ ['从主动降噪、音频搜索到图像增强、人脸识别与 DIKW。','3/1',['anc']],
+ ['传感器、采样与量化、奈奎斯特、PCM，以及人耳和麦克风。','4/3',['sampling','pcm']],
+ ['扬声器、语音与音色、光度单位、相机、显示器及人眼。','5/7',['light']],
+ ['内容片段、文档结构、时间关系，以及媒体的三层同步。','6/6'],
+ ['信息量和熵、定长码、霍夫曼、Shannon–Fano、算术编码、RLE 和 LZ。','7/5',['huffman','arithmetic']],
+ ['标量与矢量量化、感知量化、A 律／μ 律、差分编码及图像格式。','7/18',['quantisation']],
+ ['色度子采样、DCT、I/P/B 帧、运动补偿与码率控制。','8/6',['motion']],
+ ['串联感知与系统设计，复习迁移学习和特征降维。','9/5']
+];
+
+function home(){
+ const cards=chapterRoutes.map(([description,lecture,experiments=[]],i)=>{
+  const number=String(i+1).padStart(2,'0');
+  const [english,chinese]=questionBank.groups[i];
+  const [lectureId]=lecture.split('/');
+  const labs=experiments.map(id=>
+   '<a href="#lab/'+id+'">'+esc(labNames[id])+' <span aria-hidden="true">↗</span></a>'
+  ).join('');
+  return '<article class="overview-card"><div class="overview-card-title"><span class="overview-number">'+number+
+   '</span><div><h2>'+esc(chinese)+'</h2><p lang="en">'+esc(english)+'</p></div></div>'+
+   '<p class="overview-description">'+esc(description)+'</p>'+
+   '<div class="overview-links"><a href="#lecture/'+lecture+'">课程稿 L'+lectureId+'</a><a href="#exam/'+number+
+   '">本章题库</a><a href="#sheet/'+number+'">速查表</a>'+labs+'</div></article>';
+ });
+ const papers=course.exams.length;
+ shell('<section class="overview"><div class="overview-head"><div><p class="eyebrow">COMP7503 · Multimedia Technologies</p>'+
+  '<h1>学习总览</h1><p>按 PPT 章节查看内容，直接打开对应的讲稿、题库、速查表或实验。</p></div>'+
+  '<a class="overview-papers" href="#papers">历年原卷 <strong>'+papers+' 份</strong> <span aria-hidden="true">↗</span></a></div>'+
+  '<div class="overview-grid">'+cards.join('')+'</div></section>');
+}
+
 function parsePaperMarkdown(year){
  const md=window.paperMarkdown[year]||'', out=[]; let major=0, q=null;
  function flush(){if(q){const raw=q.lines.join('\n'),chunks=raw.split(/^\*\*中文：\*\*\s*/m),zhAndExtra=(chunks[1]||'').split(/^\*\*题目条件（整理）：\*\*\s*/m);q.en=chunks[0].trim();q.zh=zhAndExtra[0].trim();q.extra=(zhAndExtra[1]||'').trim();delete q.lines;out.push(q);q=null;}}
@@ -81,15 +79,67 @@ function paperData(extra){
  const f=extra.match(/^A1…A9 counts:\s*(.+)$/);if(f)return '<div class="paper-data"><strong>Frequency table</strong><table><tr><th>Symbol</th>'+f[1].split(',').map((_,i)=>'<th>A'+(i+1)+'</th>').join('')+'</tr><tr><th>Count</th>'+f[1].split(',').map(x=>'<td>'+esc(x.trim().replace(/\.$/,''))+'</td>').join('')+'</tr></table></div>';
  return '<div class="paper-data"><strong>Given / 题目条件</strong><pre>'+esc(extra)+'</pre></div>'
 }
-const labsList=['采样与混叠','PCM 位率','熵与 Huffman','量化误差','主动降噪','光照换算','运动补偿'];
-function labs(){shell('<h1>Interactive Lab 互动实验</h1><p>改变参数，立即观察结果。每个实验对应一道常见考试题型。</p><div class="toolbar">'+labsList.map(x=>'<button class="'+(x===lab?'active':'')+'" onclick="lab=\''+x+'\';labs()">'+x+'</button>').join('')+'</div><div class="panel" id="experiment"></div>');experiment()}
 function drawWave(cv,f,fs,samples=true,other=false){if(!cv)return;cv.width=cv.clientWidth*2;cv.height=cv.clientHeight*2;let g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);g.strokeStyle='#9aafc3';g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();g.strokeStyle='#008c88';g.lineWidth=3;g.beginPath();for(let x=0;x<w;x++){let y=h/2-h*.35*Math.sin(2*Math.PI*f*x/w);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();if(other){g.strokeStyle='#b52f45';g.beginPath();for(let x=0;x<w;x++){let y=h/2+h*.35*Math.sin(2*Math.PI*f*x/w);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}if(samples){g.fillStyle='#b52f45';for(let i=0;i<=fs;i++){g.beginPath();g.arc(i*w/fs,h/2-h*.35*Math.sin(2*Math.PI*f*i/fs),5,0,7);g.fill()}}}
 function experiment(){let e=$('#experiment'),range=(id,title,min,max,val)=>'<label>'+title+' <output id="'+id+'v">'+val+'</output><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+val+'"></label>',v=id=>+$('#'+id).value,bind=fn=>{e.querySelectorAll('input,select').forEach(x=>x.oninput=()=>{if($('#'+x.id+'v'))$('#'+x.id+'v').textContent=x.value;fn()});fn()};
-if(lab==='采样与混叠'){e.innerHTML='<h2>Sampling & Aliasing</h2><div class="labgrid"><div>'+range('f','Signal frequency (Hz)',1,24,5)+range('fs','Sampling rate (Hz)',4,48,8)+'<div id="res" class="result"></div><p>Nyquist: fₛ > 2B. 红点表示采样值，混叠后的频率可低于原频率。</p></div><canvas id="wave"></canvas></div>';bind(()=>{let f=v('f'),s=v('fs'),alias=Math.abs(f-Math.round(f/s)*s);$('#res').textContent='Nyquist '+s/2+' Hz · apparent '+alias+' Hz '+(s>2*f?'✓':'⚠');drawWave($('#wave'),f,s)})}
-else if(lab==='PCM 位率'){e.innerHTML='<h2>PCM bitrate calculator</h2>'+range('fs','Sample rate (kHz)',8,96,48)+range('bits','Bit depth',4,32,16)+range('ch','Channels',1,8,2)+range('sec','Duration (s)',1,300,60)+'<div id="res" class="result"></div><p>R = fₛ × n × C; Size = R × duration / 8.</p>';bind(()=>{let r=v('fs')*v('bits')*v('ch');$('#res').textContent=r+' kbit/s · '+(r*v('sec')/8000).toFixed(3)+' MB'})}
-else if(lab==='熵与 Huffman'){e.innerHTML='<h2>Entropy & Huffman tree</h2><p>调整四个符号的次数，计算熵并构建码树。</p>'+[0,1,2,3].map((i)=>range('s'+i,'Symbol '+String.fromCharCode(65+i),1,50,[32,16,8,8][i])).join('')+'<div id="res"></div>';bind(()=>{let counts=[0,1,2,3].map(i=>v('s'+i)),n=counts.reduce((a,b)=>a+b),p=counts.map(x=>x/n),H=-p.reduce((a,x)=>a+x*Math.log2(x),0),nodes=counts.map((w,i)=>({w,i})),steps=[];while(nodes.length>1){nodes.sort((a,b)=>a.w-b.w);let a=nodes.shift(),b=nodes.shift();steps.push(a.w+' + '+b.w+' = '+(a.w+b.w));nodes.push({w:a.w+b.w,a,b})}let codes=[];function walk(x,c){if(x.i!==undefined)codes[x.i]=c;else{walk(x.a,c+'0');walk(x.b,c+'1')}}walk(nodes[0],'');let L=p.reduce((a,x,i)=>a+x*codes[i].length,0);$('#res').innerHTML='<div class="result">H = '+H.toFixed(4)+' bits/symbol · L = '+L.toFixed(4)+'</div><p>Merge: '+steps.join(' → ')+'</p><table><tr><th>Symbol</th><th>p</th><th>Code</th></tr>'+p.map((x,i)=>'<tr><td>'+String.fromCharCode(65+i)+'</td><td>'+x.toFixed(3)+'</td><td>'+codes[i]+'</td></tr>').join('')+'</table>'})}
-else if(lab==='量化误差'){e.innerHTML='<h2>Quantisation</h2>'+range('bits','Bit depth',1,8,3)+'<canvas id="wave"></canvas><div id="res" class="result"></div><p>Levels = 2ⁿ; Δ = range / levels. 量化阶梯越粗，失真越明显。</p>';bind(()=>{let cv=$('#wave');drawWave(cv,2,24,false);let g=cv.getContext('2d'),w=cv.width,h=cv.height,L=2**v('bits');g.strokeStyle='#b52f45';g.lineWidth=3;g.beginPath();for(let x=0;x<w;x++){let a=.5+.35*Math.sin(4*Math.PI*x/w),y=h*(1-(Math.min(L-1,Math.floor(a*L))+.5)/L);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();$('#res').textContent=L+' levels · Δ = '+(1/L).toFixed(4)+' (normalised)'})}
-else if(lab==='主动降噪'){e.innerHTML='<h2>Active Noise Cancellation</h2>'+range('phase','Phase offset (degrees)',0,360,180)+'<canvas id="wave"></canvas><div id="res" class="result"></div><p>同振幅波相位差 180° 时理想地抵消。真实降噪受空间位置、延迟与频率限制。</p>';bind(()=>{let cv=$('#wave');drawWave(cv,4,24,false);let g=cv.getContext('2d'),w=cv.width,h=cv.height,ph=v('phase')*Math.PI/180;g.strokeStyle='#b52f45';g.beginPath();for(let x=0;x<w;x++){let y=h/2-h*.35*Math.sin(8*Math.PI*x/w+ph);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.strokeStyle='#164d97';g.lineWidth=4;g.beginPath();for(let x=0;x<w;x++){let y=h/2-h*.17*(Math.sin(8*Math.PI*x/w)+Math.sin(8*Math.PI*x/w+ph));x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();$('#res').textContent='Residual amplitude / single wave = '+(2*Math.abs(Math.cos(ph/2))).toFixed(3)})}
-else if(lab==='光照换算'){e.innerHTML='<h2>Illuminance (lux)</h2>'+range('lm','Luminous flux (lm)',100,3000,1000)+range('area','Area (m²)',1,20,5)+'<div id="res" class="result"></div><p>假设均匀照射且全部光通量照到表面，E = Φ/A。Candela 是方向光强，lumen 是光通量。</p>';bind(()=>$('#res').textContent=(v('lm')/v('area')).toFixed(1)+' lx')}
+if(lab==='sampling'){e.innerHTML='<h2>Sampling & Aliasing</h2><div class="labgrid"><div>'+range('f','Signal frequency (Hz)',1,24,5)+range('fs','Sampling rate (Hz)',4,48,8)+'<div id="res" class="result"></div><p>Nyquist: fₛ > 2B. 红点表示采样值，混叠后的频率可低于原频率。</p></div><canvas id="wave"></canvas></div>';bind(()=>{let f=v('f'),s=v('fs'),alias=Math.abs(f-Math.round(f/s)*s);$('#res').textContent='Nyquist '+s/2+' Hz · apparent '+alias+' Hz '+(s>2*f?'✓':'⚠');drawWave($('#wave'),f,s)})}
+else if(lab==='pcm'){e.innerHTML='<h2>PCM bitrate calculator</h2>'+range('fs','Sample rate (kHz)',8,96,48)+range('bits','Bit depth',4,32,16)+range('ch','Channels',1,8,2)+range('sec','Duration (s)',1,300,60)+'<div id="res" class="result"></div><p>R = fₛ × n × C; Size = R × duration / 8.</p>';bind(()=>{let r=v('fs')*v('bits')*v('ch');$('#res').textContent=r+' kbit/s · '+(r*v('sec')/8000).toFixed(3)+' MB'})}
+else if(lab==='quantisation'){e.innerHTML='<h2>Quantisation</h2>'+range('bits','Bit depth',1,8,3)+'<canvas id="wave"></canvas><div id="res" class="result"></div><p>Levels = 2ⁿ; Δ = range / levels. 量化阶梯越粗，失真越明显。</p>';bind(()=>{let cv=$('#wave');drawWave(cv,2,24,false);let g=cv.getContext('2d'),w=cv.width,h=cv.height,L=2**v('bits');g.strokeStyle='#b52f45';g.lineWidth=3;g.beginPath();for(let x=0;x<w;x++){let a=.5+.35*Math.sin(4*Math.PI*x/w),y=h*(1-(Math.min(L-1,Math.floor(a*L))+.5)/L);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();$('#res').textContent=L+' levels · Δ = '+(1/L).toFixed(4)+' (normalised)'})}
+else if(lab==='anc'){e.innerHTML='<h2>Active Noise Cancellation</h2>'+range('phase','Phase offset (degrees)',0,360,180)+'<canvas id="wave"></canvas><div id="res" class="result"></div><p>同振幅波相位差 180° 时理想地抵消。真实降噪受空间位置、延迟与频率限制。</p>';bind(()=>{let cv=$('#wave');drawWave(cv,4,24,false);let g=cv.getContext('2d'),w=cv.width,h=cv.height,ph=v('phase')*Math.PI/180;g.strokeStyle='#b52f45';g.beginPath();for(let x=0;x<w;x++){let y=h/2-h*.35*Math.sin(8*Math.PI*x/w+ph);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.strokeStyle='#164d97';g.lineWidth=4;g.beginPath();for(let x=0;x<w;x++){let y=h/2-h*.17*(Math.sin(8*Math.PI*x/w)+Math.sin(8*Math.PI*x/w+ph));x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();$('#res').textContent='Residual amplitude / single wave = '+(2*Math.abs(Math.cos(ph/2))).toFixed(3)})}
+else if(lab==='light'){e.innerHTML='<h2>Illuminance (lux)</h2>'+range('lm','Luminous flux (lm)',100,3000,1000)+range('area','Area (m²)',1,20,5)+'<div id="res" class="result"></div><p>假设均匀照射且全部光通量照到表面，E = Φ/A。Candela 是方向光强，lumen 是光通量。</p>';bind(()=>$('#res').textContent=(v('lm')/v('area')).toFixed(1)+' lx')}
 else {e.innerHTML='<h2>Motion estimation and residual</h2>'+range('shift','Predicted horizontal shift (pixels)',0,12,0)+'<canvas id="motion"></canvas><div id="res" class="result"></div><p>真实移动量为 7 像素。调整预测位置，找最小 MSE；实际编码还要考虑运动向量位率。</p>';bind(()=>{let cv=$('#motion');cv.width=cv.clientWidth*2;cv.height=cv.clientHeight*2;let g=cv.getContext('2d'),w=cv.width,h=cv.height,step=w/28;g.fillStyle='#008c88';g.fillRect(7*step,40,9*step,120);g.strokeStyle='#b52f45';g.lineWidth=6;g.strokeRect(v('shift')*step,40,9*step,120);let mse=2*Math.min(9,Math.abs(7-v('shift')))/28*255**2;$('#res').textContent='MSE = '+mse.toFixed(1)+' · '+(v('shift')===7?'最佳匹配 ✓':'继续移动预测块')})}}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));function route(){page=location.hash==='#prep'?'papers':['home','learn','lecture','lab','quiz','exam','papers','sheet'].includes(location.hash.slice(1))?location.hash.slice(1):'home';render()}window.addEventListener('hashchange',route);
+const sitePages={home,lecture:()=>lecturePage(),lab:()=>labs(),exam:()=>exams(),papers:originalExams,sheet:()=>standaloneSheet()};
+const previousPages={learn:'home',quiz:'exam',prep:'papers'};
+let activeRoute=null;
+
+function go(destination){
+ const hash='#'+destination;
+ if(location.hash!==hash) history.pushState(null,'',hash);
+ route(true);
+ scrollTo(0,0);
+}
+
+function route(force=false){
+ const hash=location.hash.slice(1);
+ if(hash===activeRoute&&force!==true)return;
+ const prior=activeRoute;
+ activeRoute=hash;
+ const [tab,selection,part]=hash.split('/');
+ page=Object.hasOwn(sitePages,tab)?tab:previousPages[tab]||'home';
+
+ if(page==='lecture'&&/^[2-9]$/.test(selection||'')){
+  lecturePrefs.lecture=selection;
+  lecturePrefs.section=/^\d+$/.test(part||'')?part:(lecturePrefs.last?.[selection]||'1');
+  lectureQuery='';lectureWhole=false;lectureSave();
+ }
+ if(page==='exam'){
+  const nextChapter=/^(0[1-9]|10)$/.test(selection||'')?Number(selection)-1:null;
+  if(nextChapter!==null){
+   bankMode='topics';bankTopic='';bankQuestion='';bankFilter='all';bankQuery='';
+   openedGroups.add(B.groups[nextChapter][0]);
+  }else if(tab==='quiz'||(prior!==hash&&prior?.startsWith('exam/')&&!bankTopic)){
+   bankMode='topics';bankTopic='';bankQuestion='';bankFilter='all';bankQuery='';
+  }
+  bankChapter=nextChapter;
+ }
+ if(page==='lab'&&Object.hasOwn(labNames,selection||''))lab=selection;
+ if(page==='sheet'&&/^(0[1-9]|10)$/.test(selection||'')){
+  const entry=splitSheet(activeSheetMarkdown()).find(p=>p.title.startsWith(selection+' '));
+  if(entry){sheetSelected=entry.title;sheetSearch='';sheetEdit=false}
+ }
+ if(typeof prepTimer!=='undefined')clearInterval(prepTimer);
+ document.querySelectorAll('nav button').forEach(b=>{
+  const active=b.dataset.page===page;
+  b.classList.toggle('active',active);
+  if(active)b.setAttribute('aria-current','page');
+  else b.removeAttribute('aria-current');
+ });
+ sitePages[page]();
+}
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ if(b.dataset.page==='exam'){
+  bankMode='topics';bankTopic='';bankQuestion='';bankFilter='all';bankQuery='';
+ }
+ go(b.dataset.page);
+});
+window.addEventListener('hashchange',route);
