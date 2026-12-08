@@ -268,3 +268,10 @@ header{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 14px;ali
  .coding-metrics>div{min-width:0}
  .coding-table :is(th,td){padding:5px 7px}
 }
+
+
+/* Highlighter colors are scoped to the cheatsheet reader and Markdown preview. */
+:is(#sheetBody,#sheetPreview) strong:not(.sheet-locator){color:#141d27;background:#a8ddff}
+:is(#sheetBody,#sheetPreview) .sheet-formula{color:#141d27;background:#a4efb8}
+:is(#sheetBody,#sheetPreview) .sheet-formula strong{color:inherit;background:transparent}
+:is(#sheetBody,#sheetPreview) :is(strong,.sheet-formula){border-radius:2px}
