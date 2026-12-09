@@ -275,3 +275,11 @@ header{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 14px;ali
 :is(#sheetBody,#sheetPreview) .sheet-formula{color:#141d27;background:#a4efb8}
 :is(#sheetBody,#sheetPreview) .sheet-formula strong{color:inherit;background:transparent}
 :is(#sheetBody,#sheetPreview) :is(strong,.sheet-formula){border-radius:2px}
+
+#sheetBody p:has(> .sheet-diagram) {
+  background: #ffef32;
+  color: #161400;
+  border-radius: 4px;
+  padding: .3em .45em;
+}
+#sheetBody .sheet-diagram strong { background: transparent; color: inherit; }

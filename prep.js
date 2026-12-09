@@ -1,6 +1,6 @@
 /* Revision workspace for an evolving, two-sided A4 reference sheet. */
 const publishedSheetVersion='Arial 4.5 pt · A4 三栏双面彩印版';
-const prepDefault={md:defaultSheetMarkdown,version:publishedSheetVersion,revision:14,mapping:{},notes:{},history:[],records:[],target:30,minutes:120,planOrder:[],drafts:{}};
+const prepDefault={md:defaultSheetMarkdown,version:publishedSheetVersion,revision:15,mapping:{},notes:{},history:[],records:[],target:30,minutes:120,planOrder:[],drafts:{}};
 let prepState;
 try{prepState={...prepDefault,...JSON.parse(localStorage.getItem('mediaLabPrepV1')||'{}')}}catch(e){prepState=structuredClone(prepDefault)}
 let sheetVariant='plain',customAnnotated='';
@@ -10,7 +10,7 @@ let prepView='plan',sheetSearch='',sheetSelected='',sheetEdit=false,prepSession=
 const savePrep=()=>{try{localStorage.setItem('mediaLabPrepV1',JSON.stringify(prepState));return true}catch(e){alert('浏览器存储空间不足，请先下载备份。');return false}};
 
 function isPreviousPublishedSheet(md){
- const previousFingerprints={44367:0x79840a60,83489:0x363695,84256:0xc30b2457,82592:0xa18d2c5d,82671:0xff20d130,83726:0x1252f350,83346:0x5780b250,82827:0x068c726a,82058:0xb2f0b883};
+ const previousFingerprints={44367:0x79840a60,83489:0x363695,84256:0xc30b2457,82592:0xa18d2c5d,82671:0xff20d130,83726:0x1252f350,83346:0x5780b250,82827:0x068c726a,82058:0xb2f0b883,82604:0x31b7860f};
  const expected=previousFingerprints[md?.length];
  if(typeof md!=='string'||expected===undefined)return false;
  let hash=2166136261;
@@ -35,7 +35,7 @@ function topicStats(t){let qs=realQs.filter(q=>q.topic===t), marks=qs.reduce((a,
 function currentRecords(t){return prepState.records.filter(r=>r.topic===t&&r.revision===prepState.revision)}
 function priority(t){let x=topicStats(t),r=currentRecords(t),latest=r.at(-1);return x.marks+10*x.years+(latest?(latest.score===undefined?0:15*(1-latest.score/latest.marks))+(latest.locate>prepState.target?12:0):35)}
 function rankedTopics(){let ts=topics.slice().sort((a,b)=>priority(b[0])-priority(a[0]));let custom=prepState.planOrder.filter(id=>ts.some(t=>t[0]===id));return [...custom.map(id=>ts.find(t=>t[0]===id)),...ts.filter(t=>!custom.includes(t[0]))]}
-function htmlInline(s){return esc(s).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\`([^\`]+)\`/g,'<code>$1</code>').replace(/\^\(([^)]+)\)/g,'<sup>$1</sup>').replace(/_\(([^)]+)\)/g,'<sub>$1</sub>').replace(/<strong>(【[^】]+】)<\/strong>/g,'<strong class="sheet-locator">$1</strong>').replace(/&lt;mark&gt;(.*?)&lt;\/mark&gt;/g,'<mark class="sheet-formula">$1</mark>').replace(/〔([^〕]+)〕/g,'<span class="sheet-gloss">（$1）</span>')}
+function htmlInline(s){return esc(s).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\`([^\`]+)\`/g,'<code>$1</code>').replace(/\^\(([^)]+)\)/g,'<sup>$1</sup>').replace(/_\(([^)]+)\)/g,'<sub>$1</sub>').replace(/<strong>(【[^】]+】)<\/strong>/g,'<strong class="sheet-locator">$1</strong>').replace(/&lt;mark&gt;(.*?)&lt;\/mark&gt;/g,'<mark class="sheet-formula">$1</mark>').replace(/&lt;diagram&gt;(.*?)&lt;\/diagram&gt;/g,(_,body)=>'<span class="sheet-diagram">'+body.replaceAll('&lt;br&gt;','<br>')+'</span>').replace(/〔([^〕]+)〕/g,'<span class="sheet-gloss">（$1）</span>')}
 function mdView(s){let o=[],lines=s.split(/\r?\n/);for(let i=0;i<lines.length;i++){let l=lines[i].trim();if(!l)continue;if(l.startsWith('|')&&/^\|\s*:?[-]+/.test(lines[i+1]||'')){let cells=x=>x.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(x=>htmlInline(x.trim().replaceAll('\\|','|')));let head=cells(l);i+=2;let rows=[];while(i<lines.length&&lines[i].trim().startsWith('|')){rows.push(cells(lines[i]));i++}i--;o.push('<div class="sheet-table-wrap"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');continue}
 if(/^#{1,5}\s/.test(l)){let n=l.match(/^#+/)[0].length;o.push('<h'+Math.max(2,n)+'>'+htmlInline(l.replace(/^#+\s*/,''))+'</h'+Math.max(2,n)+'>')}
 else if(l.startsWith('>'))o.push('<blockquote>'+htmlInline(l.replace(/^>\s*/,''))+'</blockquote>');
