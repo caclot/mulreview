@@ -277,7 +277,7 @@ header{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 14px;ali
 :is(#sheetBody,#sheetPreview) :is(strong,.sheet-formula){border-radius:2px}
 
 #sheetBody p:has(> .sheet-diagram) {
-  background: #ffef32;
+  background: #fff2b8;
   color: #161400;
   border-radius: 4px;
   padding: .3em .45em;
